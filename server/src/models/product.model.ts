@@ -1,5 +1,5 @@
 import mongoose from "mongoose"
-import Category from "./category.model"
+
 
 const ProductSchema = new mongoose.Schema({
     title:{
@@ -26,13 +26,23 @@ const ProductSchema = new mongoose.Schema({
         type:Boolean,
         default:false,
     },
-    imgae:{
+    images:{
         type:[String],
         default:[],
     },
-    Categorys:{
-        type:mongoose.Schema.Types.ObjectId,
-        ref:"Category",
-        requried:true,
+    categories: {
+    type: [{
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Category"
+    }],
+    required: true,
+    validate: {
+        validator: (value: mongoose.Types.ObjectId[]) =>
+            value.length > 0,
+        message: "At least one category is required"
     }
+}
 })
+
+const Product = mongoose.model("Product",ProductSchema);
+export default Product;
