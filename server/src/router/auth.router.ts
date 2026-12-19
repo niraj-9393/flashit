@@ -3,8 +3,8 @@ import {userSignIn, userSignOut, userSignUp } from "../controllers/auth.controll
 
 const router = express.Router();
 
-router.post('/user-signup',userSignUp);
-router.post('/user-signin',userSignIn);
-router.post('/user-logout',userSignOut);
+router.post('/signup',userSignUp);
+router.post('/signin',userSignIn);
+router.get('/logout',userSignOut);
 
 export default router;

@@ -6,8 +6,8 @@ import { getAllCategory, getAllProductByCategory } from "../controllers/category
 const router = express.Router();
 
 
-router.get("/category", getAllCategory);
-router.get("/category/:categoryId", getAllProductByCategory);
+router.get("/", getAllCategory);
+router.get("/:categoryId", getAllProductByCategory);
 
 
 export default router;

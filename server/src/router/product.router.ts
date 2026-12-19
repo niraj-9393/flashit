@@ -9,11 +9,11 @@ import { getAllProducts, getProductById, getSimilarProducts } from "../controlle
 const router = express.Router();
 
 
-router.get("/products", getAllProducts);
+router.get("/", getAllProducts);
 
-router.get("/products/similar/:productId", getSimilarProducts);
+router.get("/similar/:productId", getSimilarProducts);
 
-router.get("/products/:productId", getProductById);
+router.get("/:productId", getProductById);
 
 
 

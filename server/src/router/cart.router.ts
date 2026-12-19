@@ -1,27 +1,16 @@
 
 import express from "express";
-
-import {
-  addAddresses,
-  deleteAddresses,
-  editAddresses,
-  selectAddresses,
-  userProfile,
-} from "../controllers/user.controller";
-
 import { authMiddleware } from "../middleware/auth.middleware";
+import { addToCart, deleteCart, getCart, removeProduct, updateCart } from "../controllers/cart.controller";
 
 const router = express.Router();
 
+router.get("/", authMiddleware, getCart);
+router.get("/delete", authMiddleware, deleteCart);
+router.post("/add/:productId", authMiddleware, addToCart);
+router.post("/remove/:addressId", authMiddleware, removeProduct);
+router.post("/update/:productId", authMiddleware, updateCart);
 
-router.get("/profile", authMiddleware, userProfile);
 
-router.post("/address", authMiddleware, addAddresses);
-
-router.delete("/address/:addressId", authMiddleware, deleteAddresses);
-
-router.put("/address/:addressId", authMiddleware, editAddresses);
-
-router.patch("/address/:addressId/default", authMiddleware, selectAddresses);
 
 export default router;

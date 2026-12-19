@@ -45,6 +45,7 @@ export const addToCart = async (req: Request, res: Response) => {
     let existingItem = cart.items.find((item) => {
       return item.product.toString() === productId;
     });
+
     if (existingItem) {
       if (existingItem.quantity + 1 > product.stock) {
         return res.status(400).json({
@@ -76,13 +77,11 @@ export const addToCart = async (req: Request, res: Response) => {
   }
 };
 
-
 export const getCart = async (req: Request, res: Response) => {
   try {
     const userId = (req as Request & { userId: string }).userId;
 
-    const cart = await Cart.findOne({ user: userId })
-      .populate("items.product");
+    const cart = await Cart.findOne({ user: userId }).populate("items.product");
 
     if (!cart) {
       return res.status(200).json({
@@ -108,18 +107,116 @@ export const getCart = async (req: Request, res: Response) => {
   }
 };
 
+
 export const updateCart = async (req: Request, res: Response) => {
   try {
+    const userId = (req as Request & { userId: string }).userId;
+    const { productId } = req.params;
+    const { operation } = req.body;
+
+    if (operation !== "inc" && operation !== "dec") {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid operation. Use inc or dec",
+      });
+    }
+
+    const cart = await Cart.findOne({
+      user: userId,
+      "items.product": productId
+    });
+
+    if (!cart) {
+      return res.status(404).json({
+        success: false,
+        message: "Product not found in cart",
+      });
+    }
+
+    const existingItem = cart.items.find(
+      (item) => item.product.toString() === productId
+    );
+
+    if (!existingItem) {
+      return res.status(404).json({
+        success: false,
+        message: "Product not found in cart",
+      });
+    }
+
+    if (operation === "inc") {
+      const product = await Product.findById(productId);
+
+      if (!product || !product.isActive) {
+        return res.status(404).json({
+          success: false,
+          message: "Product unavailable",
+        });
+      }
+
+      if (existingItem.quantity + 1 > product.stock) {
+        return res.status(400).json({
+          success: false,
+          message: "Not enough stock available",
+        });
+      }
+
+      existingItem.quantity += 1;
+    } else {
+      if (existingItem.quantity === 1) {
+        cart.items.pull({ product: productId });
+      } else {
+        existingItem.quantity -= 1;
+      }
+    }
+
+    await cart.save();
+
+    return res.status(200).json({
+      success: true,
+      message: "Cart updated successfully",
+      data: cart.items,
+    });
+
   } catch (error) {
     return res.status(500).json({
       success: false,
-      message: "Something went wrong while fetching categories",
+      message: "Something went wrong while updating cart",
       error: error instanceof Error ? error.message : "Unknown error",
     });
   }
 };
-export const removeItem = async (req: Request, res: Response) => {
+
+export const removeProduct = async (req: Request, res: Response) => {
   try {
+    const userId = (req as Request & { userId: string }).userId;
+    const { productId } = req.params;
+    const cart = await Cart.findOne({
+      user: userId,
+    });
+    if (!cart) {
+      return res.status(404).json({
+        success: true,
+        message: "cart not found",
+      });
+    }
+    let existingProduct = cart.items.find(
+      (item) => item.product.toString() === productId,
+    );
+    if (!existingProduct) {
+      return res.status(404).json({
+        success: true,
+        message: "product not found",
+      });
+    }
+    cart.items = cart.items.pull({ product: productId });
+
+    await cart.save();
+    return res.status(200).json({
+      sucesss: true,
+      message: "product removed",
+      data: cart.items,
+    });
   } catch (error) {
     return res.status(500).json({
       success: false,
@@ -146,7 +243,6 @@ export const deleteCart = async (req: Request, res: Response) => {
       success: true,
       message: "Cart deleted successfully",
     });
-
   } catch (error) {
     return res.status(500).json({
       success: false,
@@ -155,4 +251,3 @@ export const deleteCart = async (req: Request, res: Response) => {
     });
   }
 };
-

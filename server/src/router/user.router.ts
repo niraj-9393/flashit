@@ -18,10 +18,10 @@ router.get("/profile", authMiddleware, userProfile);
 
 router.post("/address", authMiddleware, addAddresses);
 
-router.delete("/address/:addressId", authMiddleware, deleteAddresses);
+router.post("/address/:addressId", authMiddleware, deleteAddresses);
 
-router.put("/address/:addressId", authMiddleware, editAddresses);
+router.post("/address/:addressId", authMiddleware, editAddresses);
 
-router.patch("/address/:addressId/default", authMiddleware, selectAddresses);
+router.post("/address/:addressId/default", authMiddleware, selectAddresses);
 
 export default router;
