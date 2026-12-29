@@ -45,9 +45,9 @@ export const getAllProductByCategory = async (req: Request, res: Response) => {
         message: "Category not found",
       });
     }
-
+//new mongoose.Types.ObjectId(categoryId) previouly i used then 
     const products = await Product.find({
-      categories: new mongoose.Types.ObjectId(categoryId),
+      categories: categoryId,
       isActive: true,
     }).sort({
       createdAt: -1,

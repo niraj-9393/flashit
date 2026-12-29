@@ -118,3 +118,7 @@ export const getSimilarProducts = async (req: Request, res: Response) => {
     });
   }
 };
+
+
+// admin sections
+
