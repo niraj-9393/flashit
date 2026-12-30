@@ -1,12 +1,24 @@
 import type { Product } from "@/Types/product.type";
+import { CartContext } from "@/context/cartContext";
 import { MapPin, ShoppingBag, Tags } from "lucide-react";
+import { useContext } from "react";
 import { Link } from "react-router";
 
 interface ShopStickyFooterProps {
   product?: Product;
+  onAddToCart?: () => void;
+  isAdding?: boolean;
 }
 
-function ShopStickyFooter({ product }: ShopStickyFooterProps) {
+function ShopStickyFooter({
+  product,
+  onAddToCart,
+  isAdding = false,
+}: ShopStickyFooterProps) {
+  const { cart } = useContext(CartContext)!;
+  const itemCount =
+    cart?.items.reduce((total, item) => total + item.quantity, 0) ?? 0;
+
   return (
     <div className="fixed inset-x-0 bottom-0 z-40 border-t border-neutral-200 bg-white/95 shadow-[0_-8px_30px_rgba(0,0,0,0.08)] backdrop-blur">
       <div className="mx-auto grid max-w-7xl grid-cols-2 items-center gap-3 px-5 py-3 md:grid-cols-5 md:gap-5 md:px-10 lg:px-16">
@@ -26,13 +38,16 @@ function ShopStickyFooter({ product }: ShopStickyFooterProps) {
           )}
         </div>
 
-        <div className="flex items-center gap-2 text-neutral-700">
+        <Link
+          to="/cart"
+          className="flex items-center gap-2 text-neutral-700 transition hover:text-orange-600"
+        >
           <ShoppingBag size={18} />
           <span className="text-xs">
             <span className="block font-semibold">Cart</span>
-            0 items
+            {itemCount} {itemCount === 1 ? "item" : "items"}
           </span>
-        </div>
+        </Link>
 
         <div className="flex items-center gap-2 text-neutral-700">
           <MapPin size={18} />
@@ -56,10 +71,11 @@ function ShopStickyFooter({ product }: ShopStickyFooterProps) {
         {product ? (
           <button
             type="button"
-            disabled={product.stock <= 0}
+            onClick={onAddToCart}
+            disabled={product.stock <= 0 || isAdding || !onAddToCart}
             className="col-span-2 rounded-full bg-neutral-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-orange-600 disabled:cursor-not-allowed disabled:bg-neutral-400 md:col-span-1"
           >
-            Add to cart
+            {isAdding ? "Adding..." : "Add to cart"}
           </button>
         ) : (
           <Link

@@ -1,12 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
-import { Zap } from "lucide-react";
+import { ChevronLeft, ChevronRight, Zap } from "lucide-react";
 import { getAllProducts } from "../api/product.api";
 import { getAllCategory } from "@/api/category.api";
 import { useNavigate } from "react-router";
 import ProductCard from "@/components/ProductCard";
 import ShopStickyFooter from "@/components/ShopStickyFooter";
-
+import { useRef } from "react";
 const Products = () => {
+  const scrollRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
   const {
     data: products,
@@ -49,7 +50,7 @@ const Products = () => {
   return (
     <section className="w-full bg-[#f8f7f2] px-5 pb-40 pt-12 md:px-10 md:pb-32 lg:px-16">
       {/* Section Header */}
-      <div className="mb-9 flex items-end justify-between">
+      <div className="mb-9 flex min-w-0 flex-col gap-5">
         <div>
           <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-orange-500">
             <Zap size={15} fill="currentColor" />
@@ -63,30 +64,65 @@ const Products = () => {
             </span>
           </h1>
         </div>
-        <div className="flex items-center gap-3 overflow-x-auto py-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="flex min-w-0 w-full items-center gap-2">
           <button
-            onClick={()=>navigate("/category")}
-            className="shrink-0 rounded-full border border-neutral-200
-                 bg-white px-5 py-2.5 text-sm font-medium
-                 text-neutral-700 transition-all duration-200
-                 hover:bg-neutral-900 hover:text-white"
+            type="button"
+            aria-label="Scroll categories left"
+            className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-neutral-200 bg-white text-neutral-700 transition-colors hover:bg-neutral-900 hover:text-white"
+            onClick={() => {
+              scrollRef.current?.scrollBy({
+                left: -300,
+                behavior: "smooth",
+              });
+            }}
           >
-            All Category
+            <ChevronLeft size={28} />
           </button>
-          {
-            isCategoriesPending && <div>..................</div>
-          }
-          {categories?.map((category: { _id: string; name: string }) => (
+
+          <div
+            ref={scrollRef}
+            className="flex min-w-0 flex-1 items-center gap-3 overflow-x-auto overscroll-x-contain py-4
+               [scrollbar-width:none]
+               [&::-webkit-scrollbar]:hidden"
+          >
             <button
-              key={category._id}
+              onClick={() => navigate("/category")}
               className="shrink-0 rounded-full border border-neutral-200
                  bg-white px-5 py-2.5 text-sm font-medium
                  text-neutral-700 transition-all duration-200
                  hover:bg-neutral-900 hover:text-white"
             >
-              {category.name}
+              All Category
             </button>
-          ))}
+
+            {isCategoriesPending && <div>Loading...</div>}
+
+            {categories?.map((category: { _id: string; name: string }) => (
+              <button
+                key={category._id}
+                className="shrink-0 rounded-full border border-neutral-200
+                     bg-white px-5 py-2.5 text-sm font-medium
+                     text-neutral-700 transition-all duration-200
+                     hover:bg-neutral-900 hover:text-white"
+              >
+                {category.name}
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            aria-label="Scroll categories right"
+            className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-neutral-200 bg-white text-neutral-700 transition-colors hover:bg-neutral-900 hover:text-white"
+            onClick={() => {
+              scrollRef.current?.scrollBy({
+                left: 300,
+                behavior: "smooth",
+              });
+            }}
+          >
+            <ChevronRight size={28} />
+          </button>
         </div>
       </div>
 

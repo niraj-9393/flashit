@@ -9,6 +9,7 @@ import ProtectedRoute from "./config/ProtectedRoute";
 
 import SignUpPage from "./pages/SignUpPage";
 import SigninPage from "./pages/SignInPage";
+import CartPage from "./components/Cart";
 
 function App() {
   return (
@@ -21,7 +22,9 @@ function App() {
       <Route path="/category" element={<CategoryPage />} />
       <Route path="/signin" element={<SigninPage />} />
       <Route path="/signup" element={<SignUpPage />} />
-      <Route element={<ProtectedRoute />}></Route>
+      <Route element={<ProtectedRoute />}>
+       <Route path="/cart" element={<CartPage />} />
+      </Route>
     </Routes>
   );
 }
