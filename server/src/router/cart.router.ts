@@ -8,7 +8,7 @@ const router = express.Router();
 router.get("/", authMiddleware, getCart);
 router.get("/delete", authMiddleware, deleteCart);
 router.post("/add/:productId", authMiddleware, addToCart);
-router.post("/remove/:productId", authMiddleware, removeProduct);
+router.get("/remove/:productId", authMiddleware, removeProduct);
 router.post("/update/:productId", authMiddleware, updateCart);
 
 

@@ -107,7 +107,6 @@ export const getCart = async (req: Request, res: Response) => {
   }
 };
 
-
 export const updateCart = async (req: Request, res: Response) => {
   try {
     const userId = (req as Request & { userId: string }).userId;
@@ -123,7 +122,7 @@ export const updateCart = async (req: Request, res: Response) => {
 
     const cart = await Cart.findOne({
       user: userId,
-      "items.product": productId
+      "items.product": productId,
     });
 
     if (!cart) {
@@ -134,7 +133,7 @@ export const updateCart = async (req: Request, res: Response) => {
     }
 
     const existingItem = cart.items.find(
-      (item) => item.product.toString() === productId
+      (item) => item.product.toString() === productId,
     );
 
     if (!existingItem) {
@@ -177,7 +176,6 @@ export const updateCart = async (req: Request, res: Response) => {
       message: "Cart updated successfully",
       data: cart.items,
     });
-
   } catch (error) {
     return res.status(500).json({
       success: false,
@@ -191,36 +189,40 @@ export const removeProduct = async (req: Request, res: Response) => {
   try {
     const userId = (req as Request & { userId: string }).userId;
     const { productId } = req.params;
-    const cart = await Cart.findOne({
-      user: userId,
-    });
+
+    const cart = await Cart.findOneAndUpdate(
+      {
+        user: userId,
+        "items.product": productId,
+      },
+      {
+        $pull: {
+          items: {
+            product: productId,
+          },
+        },
+      },
+      {
+        new: true,
+      },
+    );
+
     if (!cart) {
       return res.status(404).json({
-        success: true,
-        message: "cart not found",
+        success: false,
+        message: "Cart or product not found",
       });
     }
-    let existingProduct = cart.items.find(
-      (item) => item.product.toString() === productId,
-    );
-    if (!existingProduct) {
-      return res.status(404).json({
-        success: true,
-        message: "product not found",
-      });
-    }
-    cart.items = cart.items.pull({ product: productId });
 
-    await cart.save();
     return res.status(200).json({
-      sucesss: true,
-      message: "product removed",
+      success: true,
+      message: "Product removed successfully",
       data: cart.items,
     });
   } catch (error) {
     return res.status(500).json({
       success: false,
-      message: "Something went wrong while fetching categories",
+      message: "Something went wrong while removing product",
       error: error instanceof Error ? error.message : "Unknown error",
     });
   }

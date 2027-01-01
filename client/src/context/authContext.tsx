@@ -6,12 +6,25 @@ import {
   useState,
   type ReactNode,
 } from "react";
-
+ type Address = {
+  _id: string;
+  fullName: string;
+  phone: string;
+  addressLine: string;
+  landmark?: string;
+  city: string;
+  state: string;
+  pincode: string;
+  isDefault: boolean;
+};
 type User = {
   id: string;
   name: string;
   email: string;
   phoneNumber?: string;
+  role:"customer"| "admin",
+  profileImage:string,
+  address:Address[],
 };
 
 type AuthContextType = {

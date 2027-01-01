@@ -1,17 +1,39 @@
 import { CartContext } from "@/context/cartContext";
 import { useContext } from "react";
 import Button from "./Button";
-
+import { Trash } from "lucide-react";
+import axios from "axios";
+import { backendUrl } from "@/lib/constants";
+import {useNavigate } from "react-router";
+import { AuthContext } from "@/context/authContext";
 function Cart({ compact = false }: { compact?: boolean }) {
-  const { cart, isCartPending, cartError } = useContext(CartContext)!;
+  const navigate = useNavigate();
+  const { cart, isCartPending, cartError, refreshCart } =
+    useContext(CartContext)!;
+    const {user} = useContext(AuthContext)!;
   const cartItems = cart?.items ?? [];
   const itemCount = cartItems.reduce((total, item) => total + item.quantity, 0);
   const subtotal = cartItems.reduce(
     (total, item) => total + item.product.price * item.quantity,
     0,
   );
-  const formatPrice = (price: number) =>
-    `₹${price.toLocaleString("en-IN")}`;
+  const formatPrice = (price: number) => `₹${price.toLocaleString("en-IN")}`;
+  const deleteItem = async (productId: string) => {
+    const res = await axios.get(`${backendUrl}/cart/remove/${productId}`, {
+      withCredentials: true,
+    });
+    console.log(res);
+    await refreshCart();
+  };
+
+  const handleCheckOut = ()=>{
+   if(user?.address.length == 0){
+    navigate("/address/add",{state:{from:"/cart"}})
+     return ;
+   }
+  
+   navigate("/checkout")
+  }
 
   return (
     <section
@@ -27,7 +49,11 @@ function Cart({ compact = false }: { compact?: boolean }) {
           </p>
           <h1
             id="cart-heading"
-            className={compact ? "text-xl font-bold text-neutral-900" : "text-3xl font-bold tracking-tight text-neutral-900"}
+            className={
+              compact
+                ? "text-xl font-bold text-neutral-900"
+                : "text-3xl font-bold tracking-tight text-neutral-900"
+            }
           >
             Your cart
           </h1>
@@ -42,7 +68,10 @@ function Cart({ compact = false }: { compact?: boolean }) {
           Loading your cart...
         </p>
       ) : cartError ? (
-        <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
+        <p
+          className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700"
+          role="alert"
+        >
           {cartError}
         </p>
       ) : cartItems.length === 0 ? (
@@ -50,7 +79,13 @@ function Cart({ compact = false }: { compact?: boolean }) {
           Your cart is empty. Add a product to get started.
         </p>
       ) : (
-        <div className={compact ? "max-h-[28rem] space-y-4 overflow-y-auto pr-1" : "divide-y divide-neutral-100"}>
+        <div
+          className={
+            compact
+              ? "max-h-[28rem] space-y-4 overflow-y-auto pr-1"
+              : "divide-y divide-neutral-100"
+          }
+        >
           {cartItems.map((item) => (
             <div
               key={item._id}
@@ -106,10 +141,22 @@ function Cart({ compact = false }: { compact?: boolean }) {
                   </div>
                 </div>
               </div>
+              <div className="flex shrink-0 flex-col items-end gap-3">
+                <button
+                  type="button"
+                  aria-label="Remove product"
+                  onClick={() => deleteItem(item.product._id)}
+                  className="cursor-pointer rounded-md p-1.5 text-neutral-400
+               transition-colors duration-200
+               hover:bg-red-50 hover:text-red-500"
+                >
+                  <Trash size={16} />
+                </button>
 
-              <span className="shrink-0 self-start pt-1 text-sm font-bold text-neutral-900">
-                {formatPrice(item.product.price * item.quantity)}
-              </span>
+                <span className="text-sm font-bold text-neutral-900">
+                  {formatPrice(item.product.price * item.quantity)}
+                </span>
+              </div>
             </div>
           ))}
         </div>
@@ -124,15 +171,12 @@ function Cart({ compact = false }: { compact?: boolean }) {
         </div>
         <button
           type="button"
-          disabled
-          title="Checkout is not available yet"
-          className="w-full cursor-not-allowed rounded-xl bg-neutral-300 px-5 py-3 text-sm font-semibold text-neutral-600"
+          onClick={handleCheckOut}
+          className="w-full cursor-pointer rounded-xl bg-neutral-300 px-5 py-3 text-sm font-semibold text-neutral-600"
         >
-          Place order
+          Check Out
         </button>
-        <p className="mt-2 text-center text-xs text-neutral-500">
-          Order placement is not available yet.
-        </p>
+        
       </footer>
     </section>
   );

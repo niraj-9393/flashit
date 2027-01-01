@@ -11,6 +11,9 @@ import SignUpPage from "./pages/SignUpPage";
 import SigninPage from "./pages/SignInPage";
 import CartPage from "./components/Cart";
 
+import CheckOut from "./pages/CheckOut";
+import AddAddress from "./components/AddAddress";
+
 function App() {
   return (
     <Routes>
@@ -24,6 +27,8 @@ function App() {
       <Route path="/signup" element={<SignUpPage />} />
       <Route element={<ProtectedRoute />}>
        <Route path="/cart" element={<CartPage />} />
+       <Route path="/checkout" element={<CheckOut />} />
+       <Route path="/address/add" element={<AddAddress/>} />
       </Route>
     </Routes>
   );
