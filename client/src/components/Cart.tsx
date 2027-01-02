@@ -4,7 +4,7 @@ import Button from "./Button";
 import { Trash } from "lucide-react";
 import axios from "axios";
 import { backendUrl } from "@/lib/constants";
-import {useNavigate } from "react-router";
+import {Link, useNavigate } from "react-router";
 import { AuthContext } from "@/context/authContext";
 function Cart({ compact = false }: { compact?: boolean }) {
   const navigate = useNavigate();
@@ -27,6 +27,10 @@ function Cart({ compact = false }: { compact?: boolean }) {
   };
 
   const handleCheckOut = ()=>{
+    if(cartItems.length == 0){
+       navigate("/products")
+       return ;
+    }
    if(user?.address.length == 0){
     navigate("/address/add",{state:{from:"/cart"}})
      return ;
@@ -174,7 +178,7 @@ function Cart({ compact = false }: { compact?: boolean }) {
           onClick={handleCheckOut}
           className="w-full cursor-pointer rounded-xl bg-neutral-300 px-5 py-3 text-sm font-semibold text-neutral-600"
         >
-          Check Out
+          {cartItems.length>0 ? "Check Out": "Add Products"}
         </button>
         
       </footer>
